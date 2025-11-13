@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Pengeluaran Barang</title>
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background: #f9f2ff;
+  margin: 0;
+}
+header {
+  background: #492828;
+  color: white;
+  text-align: center;
+  padding: 15px;
+}
+form {
+  background: white;
+  padding: 20px;
+  margin: 20px auto;
+  width: 80%;
+  border-radius: 10px;
+}
+input, button {
+  padding: 8px;
+  margin: 5px;
+}
+button {
+  background: #492828;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+button:hover {
+  background: #6a3a3a;
+}
+table {
+  width: 80%;
+  margin: 20px auto;
+  border-collapse: collapse;
+  background: white;
+}
+th, td {
+  border: 1px solid #ccc;
+  padding: 10px;
+  text-align: center;
+}
+th {
+  background: #492828;
+  color: white;
+}
+a {
+  display: block;
+  text-align: center;
+  margin-top: 20px;
+  color: #492828;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+</style>
+</head>
+<body>
+<header><h1>Pengeluaran Barang</h1></header>
+
+<form id="formKeluar">
+  <input type="date" id="tanggal" required>
+  <input type="text" id="nama" placeholder="Nama Barang" required>
+  <input type="number" id="jumlah" placeholder="Jumlah" required>
+  <input type="text" id="tujuan" placeholder="Tujuan" required>
+  <button type="submit" id="btnSubmit">Tambah Data</button>
+</form>
+
+<table id="tabelKeluar">
+  <thead>
+    <tr>
+      <th>Tanggal</th>
+      <th>Nama Barang</th>
+      <th>Jumlah</th>
+      <th>Tujuan</th>
+      <th>Aksi</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<a href="index.html">← Kembali</a>
+
+<script>
+const form = document.getElementById("formKeluar");
+const tbody = document.querySelector("#tabelKeluar tbody");
+const btnSubmit = document.getElementById("btnSubmit");
+let data = JSON.parse(localStorage.getItem("pengeluaran")) || [];
+let editIndex = null;
+
+// Menampilkan tabel
+function render() {
+  tbody.innerHTML = "";
+  data.forEach((d, i) => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${d.tanggal}</td>
+        <td>${d.nama}</td>
+        <td>${d.jumlah}</td>
+        <td>${d.tujuan}</td>
+        <td>
+          <button onclick="editData(${i})">Edit</button>
+          <button onclick="hapusData(${i})">Hapus</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+// Tambah atau Simpan Perubahan
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const d = {
+    tanggal: form.tanggal.value,
+    nama: form.nama.value,
+    jumlah: form.jumlah.value,
+    tujuan: form.tujuan.value
+  };
+
+  if (editIndex === null) {
+    data.push(d);
+  } else {
+    data[editIndex] = d;
+    editIndex = null;
+    btnSubmit.textContent = "Tambah Data";
+  }
+
+  localStorage.setItem("pengeluaran", JSON.stringify(data));
+  form.reset();
+  render();
+});
+
+// Fungsi hapus data
+function hapusData(index) {
+  if (confirm("Yakin ingin menghapus data ini?")) {
+    data.splice(index, 1);
+    localStorage.setItem("pengeluaran", JSON.stringify(data));
+    render();
+  }
+}
+
+// Fungsi edit data
+function editData(index) {
+  const d = data[index];
+  form.tanggal.value = d.tanggal;
+  form.nama.value = d.nama;
+  form.jumlah.value = d.jumlah;
+  form.tujuan.value = d.tujuan;
+  editIndex = index;
+  btnSubmit.textContent = "Simpan Perubahan";
+  form.scrollIntoView({ behavior: "smooth" });
+}
+
+// Render awal
+render();
+</script>
+</body>
+</html>
